@@ -6,24 +6,32 @@ namespace FunSlot
 {
     internal static class Program
     {
-        private const string ConfigFileName = "data.json";
-        private static readonly SlotSimulationSettings SimulationSettings = new(
-            Rows: new[] { 3, 3, 3, 3, 3 },
-            NumberOfSpins: 1_000_000,
-            UseQuasiSampling: true
+        private const string ConfigurationFileName = "data.json";
+        private static readonly SimulationSettings DefaultSimulationSettings = new(
+            RowCounts: new[] { 3, 3, 3, 3, 3 },
+            SpinCount: 1_000_000,
+            UseQuasiSequence: true
         );
 
         private static void Main()
         {
-            SlotGameConfig config = SlotGameConfigLoader.LoadFromFile(ConfigFileName);
+            GameConfiguration gameConfiguration =
+                GameConfigurationLoader.LoadFromFile(ConfigurationFileName);
 
-            SlotSimulationRunner simulationRunner = new SlotSimulationRunner();
-            SlotSimulationResult result = simulationRunner.Run(config, SimulationSettings);
+            SimulationRunner simulationRunner = new SimulationRunner();
+            SimulationResult simulationResult = simulationRunner.Run(
+                gameConfiguration,
+                DefaultSimulationSettings
+            );
 
             Console.WriteLine(
-                $"Simulation RTP ({result.NumberOfSpins:N0} spins): {result.RtpPercent:F4}%"
+                $"Simulation Return To Player ({simulationResult.SpinCount:N0} spins): " +
+                $"{simulationResult.ReturnToPlayerPercent:F4}%"
             );
-            WinCombinationStatsConsolePrinter.Print(result.WinCombinationStats, result.NumberOfSpins);
+            WinCombinationPrinter.Print(
+                simulationResult.WinCombinationRecords,
+                simulationResult.SpinCount
+            );
         }
     }
 }

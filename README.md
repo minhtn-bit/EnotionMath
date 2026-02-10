@@ -1,54 +1,52 @@
+# FunSlot
+
 ## Code Structure
 
-- `Configuration/`: loads `data.json` into typed models.
-- `Simulation/`: runtime engine (sampling, reel grid generation, payout).
-- `Statistics/`: win-stat aggregation and console output.
+- `Configuration/`: reads `data.json` and maps values into typed models.
+- `Simulation/`: creates symbol grids and calculates win amounts.
+- `Statistics/`: collects win records and prints summary tables.
 
 ## Flow Logic
 
 1. **Program setup (`Program.cs`)**
-   - Load configuration using `SlotGameConfigLoader`.
-   - Create `SlotSimulationSettings` (`Rows`, `NumberOfSpins`, `UseQuasiSampling`).
-   - Run `SlotSimulationRunner.Run(...)`.
+   - Load configuration with `GameConfigurationLoader`.
+   - Create `SimulationSettings` (`RowCounts`, `SpinCount`, `UseQuasiSequence`).
+   - Run `SimulationRunner.Run(...)`.
 
-2. **Simulation initialization (`SlotSimulationRunner`)**
-   - Build `WeightedSymbolSampler`.
-   - Build `ReelGridGenerator`, `PaylinePayoutEvaluator`, and `WinCombinationStatsCollector`.
+2. **Simulation initialization (`SimulationRunner`)**
+   - Create `SymbolSampler`.
+   - Create `SpinGridGenerator`, `PayoutCalculator`, and `WinCombinationCollector`.
 
-3. **Per-spin pipeline**
-   - **Generate symbols (`ReelGridGenerator`)**
-     - Create an empty grid from `Rows`.
-     - Fill each cell by sampling from reel symbols using cumulative weights.
-   - **Compute payout (`PaylinePayoutEvaluator`)**
-     - Activate only symbols that appear on reel 1 (left-to-right rule).
-     - Count active symbol occurrences per reel.
-     - Compute ways by multiplying counts from left to right until first miss.
-     - Use `matchedReels - 1` as paytable index and add payout if paytable value > 0.
-   - **Collect stats (`WinCombinationStatsCollector`)**
-     - Aggregate by `symbolCode|matchedReels`.
-     - Track `HitCount`, `TotalWays`, and `TotalPayout`.
+3. **Pipeline for each spin**
+   - **Create grid (`SpinGridGenerator`)**
+     - Create an empty grid from `RowCounts`.
+     - Fill each position using `SymbolSampler.SelectSymbol(...)`.
+   - **Calculate win (`PayoutCalculator`)**
+     - Mark symbols that appear on the first reel.
+     - Count symbol occurrences by reel.
+     - Calculate way count from left to right until the first missing reel.
+     - Read payout from `PayoutByReelCount` using matched reel count.
+     - Add spin win amount when payout per way is positive.
+   - **Record statistics (`WinCombinationCollector`)**
+     - Aggregate by `symbolCode|matchedReelCount`.
+     - Track win count, total way count, and total win amount.
 
-4. **Finalize result**
-   - Return `SlotSimulationResult`:
-     - `TotalPayout`
-     - `AveragePayout`
-     - `RtpPercent`
-     - Win-combination snapshot
-   - Print stats table via `WinCombinationStatsConsolePrinter`.
+4. **Finalize simulation**
+   - `SimulationResult` returns:
+     - `TotalWinAmount`
+     - `AverageWinAmount`
+     - `ReturnToPlayerPercent`
+     - all win combination records
+   - `WinCombinationPrinter` prints the result table.
 
-## Quasi Explanation
+## Quasi Sequence (Simple)
 
-`UseQuasiSampling` changes how the simulator generates values in `[0, 1)` before mapping them to symbols via cumulative weights.
+`UseQuasiSequence` switches sampling from pseudo-random values to a Halton sequence.
 
-- **Random sampling (PRNG)**: each draw is independent. This is correct statistically, but short runs can have clusters and gaps by chance.
-- **Quasi sampling (Halton sequence)**: draws are deterministic and designed to cover `[0, 1)` more evenly, with less clumping.
+- **Pseudo-random**: values are independent but can cluster in short runs.
+- **Halton sequence**: values are more evenly distributed across the interval.
 
-### Why this matters in this simulator
+Because symbol selection uses cumulative weight ranges, more even input values usually give:
 
-Each sampled value is converted to a symbol using cumulative weight ranges.  
-With Halton, those ranges are visited more evenly over early/medium runs, so:
-
-- RTP and hit-rate estimates usually stabilize faster.
-- Variance is typically lower for the same number of spins.
-
-In short: **Random = more noise in short runs; Quasi = faster convergence**.
+- faster stabilization of return-to-player estimates,
+- lower short-run noise for the same spin count.

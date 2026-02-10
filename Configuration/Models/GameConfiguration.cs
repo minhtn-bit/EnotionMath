@@ -2,31 +2,36 @@ using System.Text.Json.Serialization;
 
 namespace FunSlot.Configuration
 {
-    public sealed record SlotGameConfig
+    public sealed record GameConfiguration
     {
         [JsonPropertyName("symbols")]
-        public SymbolDefinition[] Symbols { get; init; } = Array.Empty<SymbolDefinition>();
+        public SymbolConfiguration[] SymbolConfigurations { get; init; } =
+            Array.Empty<SymbolConfiguration>();
 
         [JsonPropertyName("reelConfigs")]
-        public ReelConfig[] ReelConfigs { get; init; } = Array.Empty<ReelConfig>();
+        public ReelConfiguration[] ReelConfigurations { get; init; } =
+            Array.Empty<ReelConfiguration>();
 
         [JsonPropertyName("baseReel")]
         public string[][] BaseReel { get; init; } = Array.Empty<string[]>();
 
         [JsonPropertyName("numberScatter")]
-        public ScatterCountConfig NumberScatter { get; init; } = new ScatterCountConfig();
+        public ScatterCountConfiguration ScatterCountConfiguration { get; init; } =
+            new ScatterCountConfiguration();
 
         [JsonPropertyName("scatterReelDistribution")]
-        public WeightedDistribution ScatterReelDistribution { get; init; } = new WeightedDistribution();
+        public WeightedValueDistribution ScatterReelDistribution { get; init; } =
+            new WeightedValueDistribution();
 
         [JsonPropertyName("scatterRowDistribution")]
-        public WeightedDistribution ScatterRowDistribution { get; init; } = new WeightedDistribution();
+        public WeightedValueDistribution ScatterRowDistribution { get; init; } =
+            new WeightedValueDistribution();
     }
 
-    public sealed record SymbolDefinition
+    public sealed record SymbolConfiguration
     {
         [JsonPropertyName("id")]
-        public int Id { get; init; }
+        public int Identifier { get; init; }
 
         [JsonPropertyName("code")]
         public string Code { get; init; } = string.Empty;
@@ -35,34 +40,34 @@ namespace FunSlot.Configuration
         public string Name { get; init; } = string.Empty;
 
         [JsonPropertyName("type")]
-        public string Type { get; init; } = string.Empty;
+        public string SymbolType { get; init; } = string.Empty;
 
         [JsonPropertyName("paytable")]
-        public int[] Paytable { get; init; } = Array.Empty<int>();
+        public int[] PayoutByReelCount { get; init; } = Array.Empty<int>();
 
         [JsonPropertyName("freespin")]
-        public int[] FreeSpin { get; init; } = Array.Empty<int>();
+        public int[] FreeSpinByScatterCount { get; init; } = Array.Empty<int>();
     }
 
-    public sealed record ReelConfig
+    public sealed record ReelConfiguration
     {
         [JsonPropertyName("reelIdx")]
-        public int ReelIndex { get; init; }
+        public int ReelPosition { get; init; }
 
         [JsonPropertyName("perConfig")]
         public int[] CumulativeWeights { get; init; } = Array.Empty<int>();
     }
 
-    public sealed record ScatterCountConfig
+    public sealed record ScatterCountConfiguration
     {
         [JsonPropertyName("value")]
         public int[] Values { get; init; } = Array.Empty<int>();
 
         [JsonPropertyName("percent")]
-        public int[] Percents { get; init; } = Array.Empty<int>();
+        public int[] Percentages { get; init; } = Array.Empty<int>();
     }
 
-    public sealed record WeightedDistribution
+    public sealed record WeightedValueDistribution
     {
         [JsonPropertyName("value")]
         public int[] Values { get; init; } = Array.Empty<int>();

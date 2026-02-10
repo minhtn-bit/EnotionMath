@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FunSlot")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+676cbc0efb3b805177cb2ca9bab043aafdc7056e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2d72698b11856e6ecea5c777ee8397a8cf7e3a7a")]
 [assembly: System.Reflection.AssemblyProductAttribute("FunSlot")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FunSlot")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
