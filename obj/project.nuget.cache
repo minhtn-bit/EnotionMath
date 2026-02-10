@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "OC+ZD70QLy8=",
+  "dgSpecHash": "mt3uJauPyFg=",
   "success": true,
-  "projectFilePath": "/Users/frehser_game_math_05/GC Project/Fun Slot/FunSlot.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "/Users/frehser_game_math_05/Documents/GitHub/FunSlot/FunSlot.csproj",
+  "expectedPackageFiles": [
+    "/Users/frehser_game_math_05/.nuget/packages/libgameai.qrng/0.0.4/libgameai.qrng.0.0.4.nupkg.sha512"
+  ],
   "logs": []
 }

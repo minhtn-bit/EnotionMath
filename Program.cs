@@ -1,74 +1,29 @@
-using System;
-using System.Text.Json;
-using Microsoft.VisualBasic;
+using FunSlot.Configuration;
+using FunSlot.Simulation;
+using FunSlot.Statistics;
 
 namespace FunSlot
 {
-    class Program
+    internal static class Program
     {
-        static void Main(string[] args)
+        private const string ConfigFileName = "data.json";
+        private static readonly SlotSimulationSettings SimulationSettings = new(
+            Rows: new[] { 3, 3, 3, 3, 3 },
+            NumberOfSpins: 1_000_000,
+            UseQuasiSampling: true
+        );
+
+        private static void Main()
         {
-            string jsonPath = "data.json";
-            string jsonContent = File.ReadAllText(jsonPath);
-            var config = JsonSerializer.Deserialize<Configs>(jsonContent);
-            int[] rows = { 3, 3, 3 };
-            SlotMatrix slotMatrix = new SlotMatrix();
-            Random random = new Random();
-            string[][] grid = slotMatrix.CreateEmptyMatrix(rows.Length, rows);
-            grid[0][0] = "SSS";
-            BaseReel.FillBaseReel(config, rows, grid, random);
-            SlotMatrix.drawScreen(grid);
-        }
-    }
-    class BaseReel
-    {
-        public static string[][] FillBaseReel(Configs config, int[] rows, string[][] grid, Random random)
-        {
+            SlotGameConfig config = SlotGameConfigLoader.LoadFromFile(ConfigFileName);
 
-            for (int i = 0; i < rows.Length; i++)
+            SlotSimulationRunner simulationRunner = new SlotSimulationRunner();
+            SlotSimulationResult result = simulationRunner.Run(config, SimulationSettings);
 
-            {
-                for (int j = 0; j < rows[i]; j++)
-                {
-                    int[] perConfig = config.reelConfigs[i].perConfig;
-                    string[] baseReel = config.baseReel[i];
-                    string symbolCode = SlotMatrix.RandomByCumWeights(baseReel, perConfig, random);
-                    grid = SlotMatrix.FillSymbol(symbolCode, grid);
-                }
-
-            }
-            return grid;
-        }
-    }
-
-    class Payline
-    {
-        public Dictionary<string, List<int>> GetFirstReelSymbol(string[][] grid)
-        {
-            Dictionary<string, List<int>> baseSymbol = new Dictionary<string, List<int>>();
-
-            foreach (string sym in grid[0])
-            {
-                baseSymbol.Add(sym, new List<int>);
-            }
-            return baseSymbol;
-        }
-        public void CountSymbolOfReel(string[][] grid, Dictionary<string, List<int>> firstSymbol)
-        {
-
-            foreach (string[] reel in grid)
-            {
-                foreach (string symbol in reel)
-                {
-
-                }
-            }
-            // firstSymbol[symvol] *= soluong 
+            Console.WriteLine(
+                $"Simulation RTP ({result.NumberOfSpins:N0} spins): {result.RtpPercent:F4}%"
+            );
+            WinCombinationStatsConsolePrinter.Print(result.WinCombinationStats, result.NumberOfSpins);
         }
     }
 }
-/// 1 2 3 
-/// 
-/// {"a" : 0}
-/// 
-

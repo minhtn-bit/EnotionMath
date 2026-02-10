@@ -1,11 +1,43 @@
 {
   "version": 3,
   "targets": {
-    "net10.0": {}
+    "net10.0": {
+      "LibGameAI.QRNG/0.0.4": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.1/QRNG.dll": {
+            "related": ".pdb"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.1/QRNG.dll": {
+            "related": ".pdb"
+          }
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "LibGameAI.QRNG/0.0.4": {
+      "sha512": "kg+YiiVSlj+nxdHtx1Bj7BHn/KwxqkJfUccylykmWAiWFuOMMt5+lwGRQ1xJbmDA2l2k/GSWX3wxTuHcQpZ/Pg==",
+      "type": "package",
+      "path": "libgameai.qrng/0.0.4",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "lib/netstandard2.1/QRNG.dll",
+        "lib/netstandard2.1/QRNG.pdb",
+        "libgameai.qrng.0.0.4.nupkg.sha512",
+        "libgameai.qrng.nuspec",
+        "logo.png"
+      ]
+    }
+  },
   "projectFileDependencyGroups": {
-    "net10.0": []
+    "net10.0": [
+      "LibGameAI.QRNG >= 0.0.4"
+    ]
   },
   "packageFolders": {
     "/Users/frehser_game_math_05/.nuget/packages/": {}
@@ -13,11 +45,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/frehser_game_math_05/GC Project/Fun Slot/FunSlot.csproj",
+      "projectUniqueName": "/Users/frehser_game_math_05/Documents/GitHub/FunSlot/FunSlot.csproj",
       "projectName": "FunSlot",
-      "projectPath": "/Users/frehser_game_math_05/GC Project/Fun Slot/FunSlot.csproj",
+      "projectPath": "/Users/frehser_game_math_05/Documents/GitHub/FunSlot/FunSlot.csproj",
       "packagesPath": "/Users/frehser_game_math_05/.nuget/packages/",
-      "outputPath": "/Users/frehser_game_math_05/GC Project/Fun Slot/obj/",
+      "outputPath": "/Users/frehser_game_math_05/Documents/GitHub/FunSlot/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "/Users/frehser_game_math_05/.nuget/NuGet/NuGet.Config"
@@ -49,6 +81,12 @@
     "frameworks": {
       "net10.0": {
         "targetAlias": "net10.0",
+        "dependencies": {
+          "LibGameAI.QRNG": {
+            "target": "Package",
+            "version": "[0.0.4, )"
+          }
+        },
         "imports": [
           "net461",
           "net462",
