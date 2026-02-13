@@ -2,51 +2,76 @@
 
 ## Code Structure
 
-- `Configuration/`: reads `data.json` and maps values into typed models.
-- `Simulation/`: creates symbol grids and calculates win amounts.
-- `Statistics/`: collects win records and prints summary tables.
+- `Core/`: domain models + contracts, no IO/framework dependency.
+- `Application/`: simulation orchestration (`SimulationService`).
+- `Infrastructure/`: JSON source, symbol selector, grid builder, payout calculator, console writer.
+- `App/`: CLI composition root, dependency registration, runtime settings.
+
+## Build & Run
+
+```bash
+dotnet build "Fun Slot.sln"
+dotnet run --project App/App.csproj
+```
+
+## Runtime Options
+
+- File: `App/appsettings.json`
+- Sections:
+  - `App:DataFile`
+  - `Simulation:Rows`
+  - `Simulation:Spins`
+  - `Simulation:UseQuasi`
+- Environment variable prefix: `FUNSLOT_`
 
 ## Flow Logic
 
-1. **Program setup (`Program.cs`)**
-   - Load configuration with `GameConfigurationLoader`.
-   - Create `SimulationSettings` (`RowCounts`, `SpinCount`, `UseQuasiSequence`).
-   - Run `SimulationRunner.Run(...)`.
+1. **Composition (`App/Program.cs`)**
+   - Build configuration from `appsettings.json` + `FUNSLOT_` environment variables.
+   - Register all dependencies with `AddAppServices(...)`.
+   - Resolve `SimulationService` and execute one simulation request.
 
-2. **Simulation initialization (`SimulationRunner`)**
-   - Create `SymbolSampler`.
-   - Create `SpinGridGenerator`, `PayoutCalculator`, and `WinCombinationCollector`.
+2. **Input binding**
+   - `AppSettings` defines the data file location.
+   - `SimulationOptions` defines rows, spin count, and quasi mode.
 
-3. **Pipeline for each spin**
-   - **Create grid (`SpinGridGenerator`)**
-     - Create an empty grid from `RowCounts`.
-     - Fill each position using `SymbolSampler.SelectSymbol(...)`.
-   - **Calculate win (`PayoutCalculator`)**
-     - Mark symbols that appear on the first reel.
-     - Count symbol occurrences by reel.
-     - Calculate way count from left to right until the first missing reel.
-     - Read payout from `PayoutByReelCount` using matched reel count.
-     - Add spin win amount when payout per way is positive.
-   - **Record statistics (`WinCombinationCollector`)**
-     - Aggregate by `symbolCode|matchedReelCount`.
-     - Track win count, total way count, and total win amount.
+3. **Simulation loop (`SimulationService`)**
+   - Create a fresh `Grid` for each spin.
+   - Call `IGridBuilder.Fill(...)` to fill the grid symbols.
+   - Call `IPayoutCalculator.Calculate(...)` to evaluate payout.
+   - Accumulate total payout and aggregate win stats in `WinStatBook`.
 
-4. **Finalize simulation**
-   - `SimulationResult` returns:
-     - `TotalWinAmount`
-     - `AverageWinAmount`
-     - `ReturnToPlayerPercent`
-     - all win combination records
-   - `WinCombinationPrinter` prints the result table.
+4. **Grid generation (`GridBuilder`)**
+   - Iterate every reel and row.
+   - Call `ISymbolSelector.Select(...)` with symbol list + cumulative weights.
+   - Write selected symbol into the target grid cell.
+
+5. **Payout logic (`WaysPayoutCalculator`)**
+   - Detect which symbols are active on reel 1.
+   - Count occurrences per symbol across each reel.
+   - Compute consecutive left-to-right match length and ways.
+   - Resolve payout by matched reel count from symbol paytable.
+   - Update spin payout and grouped stats (`symbol + reel count`).
+
+6. **Output**
+   - `SimulationSummary` returns total payout, average payout, RTP percent, and win stats.
+   - `IWinStatsWriter` (`ConsoleWinStatsWriter`) prints the final table.
+
+## Architecture Rules
+
+- `Core` references no higher layer.
+- `Application` references only `Core`.
+- `Infrastructure` references `Core`, not `Application`.
+- `App` composes `Application` + `Infrastructure`.
 
 ## Quasi Sequence (Simple)
 
-`UseQuasiSequence` switches sampling from pseudo-random values to a Halton sequence.
+`UseQuasi` switches sampling from pseudo-random values to a Halton sequence.
 
-- **Pseudo-random**: values are independent but can cluster in short runs.
-- **Halton sequence**: values are more evenly distributed across the interval.
+- **Pseudo-random**: independent draws, but short windows can cluster.
+- **Halton sequence**: low-discrepancy draws that cover the range more evenly.
 
-Because symbol selection uses cumulative weight ranges, more even input values usually give:
+Because symbol selection maps values into cumulative-weight ranges, quasi values typically:
 
-- faster stabilization of return-to-player estimates,
-- lower short-run noise for the same spin count.
+- stabilize RTP estimates faster,
+- reduce short-run variance for the same number of spins.

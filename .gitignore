@@ -1,0 +1,13 @@
+# Build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+
+# IDE / OS files
+.vs/
+.vscode/
+*.user
+*.suo
+*.swp
+.DS_Store
