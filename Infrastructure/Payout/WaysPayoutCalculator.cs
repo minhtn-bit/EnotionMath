@@ -1,8 +1,7 @@
 using Core.Contracts;
 using Core.Domain;
-using FunSlot.Core.Domain;
 
-namespace FunSlot.Infrastructure.Payout;
+namespace Infrastructure.Payout;
 
 public sealed class WaysPayoutCalculator : IPayoutCalculator
 {

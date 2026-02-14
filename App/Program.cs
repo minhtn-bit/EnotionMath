@@ -3,7 +3,6 @@ using App.DependencyInjection;
 using App.Settings;
 using Application;
 using Core.Contracts;
-using FunSlot.Application;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;

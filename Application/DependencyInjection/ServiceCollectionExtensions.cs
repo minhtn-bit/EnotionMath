@@ -1,7 +1,6 @@
-using Application;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace FunSlot.Application.DependencyInjection;
+namespace Application.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {

@@ -40,7 +40,7 @@ dotnet run --project App/App.csproj
    - Call `IGridBuilder.Fill(...)` to fill the grid symbols.
    - Call `IPayoutCalculator.Calculate(...)` to evaluate payout.
    - Accumulate total payout and aggregate win stats in `WinStatBook`.
-
+≠
 4. **Grid generation (`GridBuilder`)**
    - Iterate every reel and row.
    - Call `ISymbolSelector.Select(...)` with symbol list + cumulative weights.

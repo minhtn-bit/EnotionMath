@@ -1,23 +1,15 @@
 using Core.Domain;
 
-namespace FunSlot.Application;
+namespace Application;
 
-public sealed class SimulationSummary
+public sealed class SimulationSummary(
+    int spins,
+    long totalPayout,
+    IReadOnlyList<WinStat> winStats)
 {
-    public SimulationSummary(
-        int spins,
-        long totalPayout,
-        IReadOnlyList<WinStat> winStats
-    )
-    {
-        Spins = spins;
-        TotalPayout = totalPayout;
-        WinStats = winStats;
-    }
-
-    public int Spins { get; }
-    public long TotalPayout { get; }
-    public IReadOnlyList<WinStat> WinStats { get; }
+    public int Spins { get; } = spins;
+    public long TotalPayout { get; } = totalPayout;
+    public IReadOnlyList<WinStat> WinStats { get; } = winStats;
     public double AveragePayout => Spins == 0 ? 0 : TotalPayout / (double)Spins;
     public double ReturnToPlayerPercent => AveragePayout * 100.0;
 }

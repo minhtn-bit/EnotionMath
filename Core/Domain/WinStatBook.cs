@@ -1,7 +1,6 @@
-using Core.Domain;
 using Core.Domain.ValueObjects;
 
-namespace FunSlot.Core.Domain;
+namespace Core.Domain;
 
 public sealed class WinStatBook
 {

@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using App.Settings;
+using Application;
+using Application.DependencyInjection;
 using Core.Contracts;
 using Core.Domain;
-using FunSlot.Application;
-using FunSlot.Application.DependencyInjection;
 using Infrastructure.DependencyInjection;
 using Infrastructure.Sampling;
 using Microsoft.Extensions.Configuration;

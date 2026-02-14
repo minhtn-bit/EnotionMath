@@ -1,7 +1,5 @@
 using Core.Contracts;
 using Core.Domain;
-using FunSlot.Application;
-using FunSlot.Core.Domain;
 
 namespace Application;
 

@@ -1,6 +1,6 @@
 using Core.Contracts;
-using FunSlot.Infrastructure.Payout;
 using Infrastructure.Configuration;
+using Infrastructure.Payout;
 using Infrastructure.Reels;
 using Infrastructure.Reports;
 using Microsoft.Extensions.DependencyInjection;

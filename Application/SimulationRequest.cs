@@ -1,4 +1,4 @@
-namespace FunSlot.Application;
+namespace Application;
 
 public sealed record SimulationRequest(
     int[] Rows,
