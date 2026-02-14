@@ -1,7 +1,6 @@
-namespace FunSlot.Core.Contracts
+namespace Core.Contracts;
+
+public interface ISymbolSelector
 {
-    public interface ISymbolSelector
-    {
-        string Select(string[] symbols, int[] cumulativeWeights);
-    }
+    string Select(string[] symbols, int[] cumulativeWeights);
 }

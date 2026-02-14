@@ -1,19 +1,18 @@
-namespace FunSlot.Core.Domain
+namespace Core.Domain;
+
+public sealed class Grid
 {
-    public sealed class Grid
+    public Grid(int[] rows)
     {
-        public Grid(int[] rows)
+        Symbols = new string[rows.Length][];
+
+        for (var reelIndex = 0; reelIndex < rows.Length; reelIndex++)
         {
-            Symbols = new string[rows.Length][];
-
-            for (int reelIndex = 0; reelIndex < rows.Length; reelIndex++)
-            {
-                string[] reelRows = new string[rows[reelIndex]];
-                Array.Fill(reelRows, string.Empty);
-                Symbols[reelIndex] = reelRows;
-            }
+            var reelRows = new string[rows[reelIndex]];
+            Array.Fill(reelRows, string.Empty);
+            Symbols[reelIndex] = reelRows;
         }
-
-        public string[][] Symbols { get; }
     }
+
+    public string[][] Symbols { get; }
 }

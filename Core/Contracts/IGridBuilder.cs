@@ -1,9 +1,8 @@
-using FunSlot.Core.Domain;
+using Core.Domain;
 
-namespace FunSlot.Core.Contracts
+namespace Core.Contracts;
+
+public interface IGridBuilder
 {
-    public interface IGridBuilder
-    {
-        void Fill(Grid grid);
-    }
+    void Fill(Grid grid);
 }

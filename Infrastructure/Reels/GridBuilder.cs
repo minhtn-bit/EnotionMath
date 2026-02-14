@@ -1,47 +1,37 @@
-using FunSlot.Core.Domain;
-using FunSlot.Core.Contracts;
+using Core.Contracts;
+using Core.Domain;
 
-namespace FunSlot.Infrastructure.Reels
+namespace Infrastructure.Reels;
+
+public sealed class GridBuilder(
+    GameDefinition gameDefinition,
+    ISymbolSelector symbolSelector)
+    : IGridBuilder
 {
-    public sealed class GridBuilder : IGridBuilder
+    public void Fill(Grid grid)
     {
-        private readonly GameDefinition gameDefinition;
-        private readonly ISymbolSelector symbolSelector;
+        var symbols = grid.Symbols;
+        var reels = gameDefinition.Reels;
+        var reelSymbols = gameDefinition.ReelSymbols;
 
-        public GridBuilder(
-            GameDefinition gameDefinition,
-            ISymbolSelector symbolSelector
-        )
+        for (var reelIndex = 0; reelIndex < symbols.Length; reelIndex++)
         {
-            this.gameDefinition = gameDefinition;
-            this.symbolSelector = symbolSelector;
+            var cumulativeWeights = reels[reelIndex].Weights;
+            var sourceSymbols = reelSymbols[reelIndex];
+            var targetRows = symbols[reelIndex];
+            FillReel(targetRows, sourceSymbols, cumulativeWeights);
         }
+    }
 
-        public void Fill(Grid grid)
+    private void FillReel(
+        string[] targetRows,
+        string[] sourceSymbols,
+        int[] cumulativeWeights
+    )
+    {
+        for (var rowIndex = 0; rowIndex < targetRows.Length; rowIndex++)
         {
-            string[][] symbols = grid.Symbols;
-            ReelDefinition[] reels = gameDefinition.Reels;
-            string[][] reelSymbols = gameDefinition.ReelSymbols;
-
-            for (int reelIndex = 0; reelIndex < symbols.Length; reelIndex++)
-            {
-                int[] cumulativeWeights = reels[reelIndex].Weights;
-                string[] sourceSymbols = reelSymbols[reelIndex];
-                string[] targetRows = symbols[reelIndex];
-                FillReel(targetRows, sourceSymbols, cumulativeWeights);
-            }
-        }
-
-        private void FillReel(
-            string[] targetRows,
-            string[] sourceSymbols,
-            int[] cumulativeWeights
-        )
-        {
-            for (int rowIndex = 0; rowIndex < targetRows.Length; rowIndex++)
-            {
-                targetRows[rowIndex] = symbolSelector.Select(sourceSymbols, cumulativeWeights);
-            }
+            targetRows[rowIndex] = symbolSelector.Select(sourceSymbols, cumulativeWeights);
         }
     }
 }

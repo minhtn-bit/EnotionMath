@@ -1,140 +1,139 @@
 using System.Runtime.CompilerServices;
-using FunSlot.Core.Contracts;
+using Core.Contracts;
 using LibGameAI.QRNG;
 
-namespace FunSlot.Infrastructure.Sampling
+namespace Infrastructure.Sampling;
+
+public sealed class WeightedSymbolSelector : ISymbolSelector
 {
-    public sealed class WeightedSymbolSelector : ISymbolSelector
+    private readonly bool isQuasiEnabled;
+    private readonly Random random = new Random();
+    private Halton[] quasiStreams = { new Halton(2) };
+    private int streamIndex;
+
+    public WeightedSymbolSelector(bool useQuasi, int dimensions)
     {
-        private readonly bool isQuasiEnabled;
-        private readonly Random random = new Random();
-        private Halton[] quasiStreams = { new Halton(2) };
-        private int streamIndex;
+        isQuasiEnabled = useQuasi;
 
-        public WeightedSymbolSelector(bool useQuasi, int dimensions)
+        if (useQuasi)
         {
-            isQuasiEnabled = useQuasi;
+            InitializeQuasiStreams(dimensions);
+        }
+    }
 
-            if (useQuasi)
-            {
-                InitializeQuasiStreams(dimensions);
-            }
+    public string Select(string[] symbols, int[] cumulativeWeights)
+    {
+        var maxWeight = cumulativeWeights[^1];
+
+        var randomWeight = isQuasiEnabled
+            ? GetQuasiWeight(maxWeight)
+            : random.Next(maxWeight);
+
+        var symbolIndex = FindIndex(cumulativeWeights, randomWeight);
+        return symbols[symbolIndex];
+    }
+
+    private void InitializeQuasiStreams(int dimensions)
+    {
+        var streamCount = Math.Max(1, dimensions);
+        var primes = GetPrimes(streamCount);
+        quasiStreams = new Halton[streamCount];
+
+        for (var index = 0; index < streamCount; index++)
+        {
+            quasiStreams[index] = new Halton(primes[index]);
         }
 
-        public string Select(string[] symbols, int[] cumulativeWeights)
+        streamIndex = 0;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private int GetQuasiWeight(int maxWeight)
+    {
+        var stream = quasiStreams[streamIndex];
+        streamIndex++;
+        if (streamIndex >= quasiStreams.Length)
         {
-            int maxWeight = cumulativeWeights[^1];
-
-            int randomWeight = isQuasiEnabled
-                ? GetQuasiWeight(maxWeight)
-                : random.Next(maxWeight);
-
-            int symbolIndex = FindIndex(cumulativeWeights, randomWeight);
-            return symbols[symbolIndex];
-        }
-
-        private void InitializeQuasiStreams(int dimensions)
-        {
-            int streamCount = Math.Max(1, dimensions);
-            int[] primes = GetPrimes(streamCount);
-            quasiStreams = new Halton[streamCount];
-
-            for (int index = 0; index < streamCount; index++)
-            {
-                quasiStreams[index] = new Halton(primes[index]);
-            }
-
             streamIndex = 0;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private int GetQuasiWeight(int maxWeight)
+        var randomWeight = (int)(stream.NextDouble() * maxWeight);
+        if (randomWeight >= maxWeight)
         {
-            Halton stream = quasiStreams[streamIndex];
-            streamIndex++;
-            if (streamIndex >= quasiStreams.Length)
-            {
-                streamIndex = 0;
-            }
-
-            int randomWeight = (int)(stream.NextDouble() * maxWeight);
-            if (randomWeight >= maxWeight)
-            {
-                randomWeight = maxWeight - 1;
-            }
-
-            return randomWeight;
+            randomWeight = maxWeight - 1;
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int FindIndex(int[] weights, int randomWeight)
+        return randomWeight;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int FindIndex(int[] weights, int randomWeight)
+    {
+        var low = 0;
+        var high = weights.Length - 1;
+
+        while (low < high)
         {
-            int low = 0;
-            int high = weights.Length - 1;
-
-            while (low < high)
+            var mid = low + ((high - low) / 2);
+            if (randomWeight < weights[mid])
             {
-                int mid = low + ((high - low) / 2);
-                if (randomWeight < weights[mid])
-                {
-                    high = mid;
-                }
-                else
-                {
-                    low = mid + 1;
-                }
+                high = mid;
             }
-
-            return low;
+            else
+            {
+                low = mid + 1;
+            }
         }
 
-        private static int[] GetPrimes(int count)
+        return low;
+    }
+
+    private static int[] GetPrimes(int count)
+    {
+        var primes = new int[count];
+        var found = 0;
+        var candidate = 2;
+
+        while (found < count)
         {
-            int[] primes = new int[count];
-            int found = 0;
-            int candidate = 2;
-
-            while (found < count)
+            if (IsPrime(candidate))
             {
-                if (IsPrime(candidate))
-                {
-                    primes[found] = candidate;
-                    found++;
-                }
-
-                candidate++;
+                primes[found] = candidate;
+                found++;
             }
 
-            return primes;
+            candidate++;
         }
 
-        private static bool IsPrime(int value)
+        return primes;
+    }
+
+    private static bool IsPrime(int value)
+    {
+        if (value < 2)
         {
-            if (value < 2)
-            {
-                return false;
-            }
+            return false;
+        }
 
-            if (value == 2)
-            {
-                return true;
-            }
-
-            if ((value & 1) == 0)
-            {
-                return false;
-            }
-
-            int limit = (int)Math.Sqrt(value);
-            for (int number = 3; number <= limit; number += 2)
-            {
-                if (value % number == 0)
-                {
-                    return false;
-                }
-            }
-
+        if (value == 2)
+        {
             return true;
         }
+
+        if ((value & 1) == 0)
+        {
+            return false;
+        }
+
+        var limit = (int)Math.Sqrt(value);
+        for (var number = 3; number <= limit; number += 2)
+        {
+            if (value % number == 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

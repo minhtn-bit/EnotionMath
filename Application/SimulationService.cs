@@ -1,42 +1,33 @@
-using FunSlot.Core.Contracts;
+using Core.Contracts;
+using Core.Domain;
+using FunSlot.Application;
 using FunSlot.Core.Domain;
 
-namespace FunSlot.Application
+namespace Application;
+
+public sealed class SimulationService(
+    IGridBuilder gridBuilder,
+    IPayoutCalculator payoutCalculator)
 {
-    public sealed class SimulationService
+    public SimulationSummary Simulate(SimulationRequest request)
     {
-        private readonly IGridBuilder gridBuilder;
-        private readonly IPayoutCalculator payoutCalculator;
+        var winStats = new WinStatBook();
+        long totalPayout = 0;
 
-        public SimulationService(
-            IGridBuilder gridBuilder,
-            IPayoutCalculator payoutCalculator
-        )
+        for (var spinIndex = 0; spinIndex < request.Spins; spinIndex++)
         {
-            this.gridBuilder = gridBuilder;
-            this.payoutCalculator = payoutCalculator;
+            var grid = new Grid(request.Rows);
+            gridBuilder.Fill(grid);
+            var spinPayout = payoutCalculator.Calculate(grid, winStats);
+            totalPayout += spinPayout;
         }
 
-        public SimulationSummary Simulate(SimulationRequest request)
-        {
-            WinStatBook winStats = new WinStatBook();
-            long totalPayout = 0;
+        var summary = new SimulationSummary(
+            request.Spins,
+            totalPayout,
+            winStats.GetAll()
+        );
 
-            for (int spinIndex = 0; spinIndex < request.Spins; spinIndex++)
-            {
-                Grid grid = new Grid(request.Rows);
-                gridBuilder.Fill(grid);
-                long spinPayout = payoutCalculator.Calculate(grid, winStats);
-                totalPayout += spinPayout;
-            }
-
-            SimulationSummary summary = new SimulationSummary(
-                request.Spins,
-                totalPayout,
-                winStats.GetAll()
-            );
-
-            return summary;
-        }
+        return summary;
     }
 }

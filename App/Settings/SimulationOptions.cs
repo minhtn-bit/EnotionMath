@@ -1,13 +1,12 @@
-namespace FunSlot.App.Settings
+namespace App.Settings;
+
+public sealed class SimulationOptions
 {
-    public sealed class SimulationOptions
-    {
-        public const string SectionName = "Simulation";
+    public const string SectionName = "Simulation";
 
-        public int[] Rows { get; set; } = Array.Empty<int>();
+    public int[] Rows { get; set; } = [];
 
-        public int Spins { get; set; } = 0;
+    public int Spins { get; set; } = 0;
 
-        public bool UseQuasi { get; set; }
-    }
+    public bool UseQuasi { get; set; }
 }

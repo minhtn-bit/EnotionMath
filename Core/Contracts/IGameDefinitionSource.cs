@@ -1,9 +1,8 @@
-using FunSlot.Core.Domain;
+using Core.Domain;
 
-namespace FunSlot.Core.Contracts
+namespace Core.Contracts;
+
+public interface IGameDefinitionSource
 {
-    public interface IGameDefinitionSource
-    {
-        GameDefinition Load(string dataFilePathOrName);
-    }
+    GameDefinition Load(string dataFilePathOrName);
 }

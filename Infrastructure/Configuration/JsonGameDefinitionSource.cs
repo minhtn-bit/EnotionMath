@@ -1,53 +1,47 @@
 using System.Text.Json;
-using FunSlot.Core.Domain;
-using FunSlot.Core.Domain.ValueObjects;
-using FunSlot.Core.Contracts;
+using Core.Contracts;
+using Core.Domain;
+using Core.Domain.ValueObjects;
 
-namespace FunSlot.Infrastructure.Configuration
+namespace Infrastructure.Configuration;
+
+public sealed class JsonGameDefinitionSource : IGameDefinitionSource
 {
-    public sealed class JsonGameDefinitionSource : IGameDefinitionSource
+    private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
     {
-        private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        };
+        PropertyNameCaseInsensitive = true
+    };
 
-        public GameDefinition Load(string dataFilePathOrName)
-        {
-            string filePath = ResolveDataFilePath(dataFilePathOrName);
+    public GameDefinition Load(string dataFilePathOrName)
+    {
+        var filePath = ResolveDataFilePath(dataFilePathOrName);
 
-            string fileText = File.ReadAllText(filePath);
-            RawGameDefinition raw = JsonSerializer.Deserialize<RawGameDefinition>(fileText, Options)!;
+        var fileText = File.ReadAllText(filePath);
+        var raw = JsonSerializer.Deserialize<RawGameDefinition>(fileText, Options)!;
 
-            SymbolDefinition[] symbols = raw.Symbols
-                .Select(symbol => new SymbolDefinition(
-                    symbol.Id,
-                    new SymbolCode(symbol.SymbolCode),
-                    symbol.Name,
-                    symbol.Type,
-                    symbol.Payouts,
-                    symbol.FreeSpins
-                ))
-                .ToArray();
+        var symbols = raw.Symbols
+            .Select(symbol => new SymbolDefinition(
+                symbol.Id,
+                new SymbolCode(symbol.SymbolCode),
+                symbol.Name,
+                symbol.Type,
+                symbol.Payouts,
+                symbol.FreeSpins
+            ))
+            .ToArray();
 
-            ReelDefinition[] reels = raw.Reels
-                .Select(reel => new ReelDefinition(
-                    reel.Index,
-                    reel.Weights
-                ))
-                .ToArray();
+        var reels = raw.Reels
+            .Select(reel => new ReelDefinition(
+                reel.Index,
+                reel.Weights
+            ))
+            .ToArray();
 
-            return new GameDefinition(symbols, reels, raw.ReelSymbols);
-        }
+        return new GameDefinition(symbols, reels, raw.ReelSymbols);
+    }
 
-        private static string ResolveDataFilePath(string dataFilePathOrName)
-        {
-            if (Path.IsPathRooted(dataFilePathOrName))
-            {
-                return dataFilePathOrName;
-            }
-
-            return Path.Combine(AppContext.BaseDirectory, dataFilePathOrName);
-        }
+    private static string ResolveDataFilePath(string dataFilePathOrName)
+    {
+        return Path.IsPathRooted(dataFilePathOrName) ? dataFilePathOrName : Path.Combine(AppContext.BaseDirectory, dataFilePathOrName);
     }
 }
